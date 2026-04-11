@@ -29,9 +29,17 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                                     FilterChain filterChain)
             throws ServletException, IOException {
 
-        // ─────────────────────────────────────────
+        String path = request.getServletPath();
+
+        // Skip filter for public routes
+        if (path.startsWith("/api/auth/register") ||
+                path.startsWith("/api/auth/login") ||
+                path.startsWith("/api/auth/refresh")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         // STEP 1 : GET AUTH HEADER
-        // ─────────────────────────────────────────
         String authHeader = request.getHeader("Authorization");
 
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
@@ -39,14 +47,10 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             return;
         }
 
-        // ─────────────────────────────────────────
         // STEP 2 : EXTRACT TOKEN
-        // ─────────────────────────────────────────
         String token = authHeader.substring(7);
 
-        // ─────────────────────────────────────────
         // STEP 3 : EXTRACT EMAIL FROM TOKEN
-        // ─────────────────────────────────────────
         String email = null;
         try {
             email = jwtUtil.extractEmail(token);
@@ -55,9 +59,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             return;
         }
 
-        // ─────────────────────────────────────────
         // STEP 4 : VALIDATE TOKEN + SET AUTH
-        // ─────────────────────────────────────────
         if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
 
             UserDetails userDetails = userDetailsService.loadUserByUsername(email);
@@ -79,9 +81,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             }
         }
 
-        // ─────────────────────────────────────────
         // STEP 5 : CONTINUE TO NEXT FILTER
-        // ─────────────────────────────────────────
         filterChain.doFilter(request, response);
     }
 }
