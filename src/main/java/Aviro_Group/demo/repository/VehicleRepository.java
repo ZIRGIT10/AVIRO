@@ -11,4 +11,6 @@ import java.util.List;
 public interface VehicleRepository extends JpaRepository<Vehicle, Long> {
 
     List<Vehicle> findByUser(User user);
+
+    Boolean existsByRegistrationNumber(String registrationNumber); // ← ADD THIS
 }
